@@ -1,0 +1,9 @@
+VisionAI_Training/venv/
+image-classifier/node_modules/
+report-mini project/
+test images/
+VisionAI_Dataset/**/Hello/
+VisionAI_Dataset/**/No/
+VisionAI_Dataset/**/Yes/
+VisionAI_Dataset/**/Yo/
+VisionAI_Dataset/

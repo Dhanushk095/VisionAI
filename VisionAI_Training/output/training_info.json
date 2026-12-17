@@ -1,0 +1,29 @@
+{
+    "tensorflow_version": "2.21.0",
+    "model": "MobileNetV2",
+    "input_size": "224x224",
+    "num_classes": 13,
+    "class_names": [
+        "Bird",
+        "Cat",
+        "Dog",
+        "Hello",
+        "No",
+        "Rs10",
+        "Rs100",
+        "Rs20",
+        "Rs200",
+        "Rs50",
+        "Rs500",
+        "Yes",
+        "Yo"
+    ],
+    "batch_size": 8,
+    "initial_epochs": 10,
+    "fine_tune_epochs": 10,
+    "best_phase1_validation_accuracy": 0.8427184224128723,
+    "best_phase2_validation_accuracy": 0.8757281303405762,
+    "best_validation_accuracy": 0.8757281303405762,
+    "test_loss": 0.42844313383102417,
+    "test_accuracy": 0.8795698881149292
+}

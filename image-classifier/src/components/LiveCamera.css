@@ -1,0 +1,663 @@
+
+/* =====================================================
+   VISIONAI — LIVE CAMERA
+   Dark glassmorphism UI
+===================================================== */
+
+.live-camera-page {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 10px 0 50px;
+  color: #f5f7ff;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.live-camera-page *,
+.live-camera-page *::before,
+.live-camera-page *::after {
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.live-camera-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.live-camera-label {
+  margin-bottom: 12px;
+  color: #8293ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.live-camera-header h1 {
+  margin: 0;
+  color: #f5f7ff;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.live-camera-header p {
+  margin: 12px 0 0;
+  max-width: 650px;
+  color: #8791ad;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Model status badge */
+
+.live-camera-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(17, 19, 28, 0.72);
+  color: #c6cce0;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.status-indicator {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.status-indicator.ready {
+  background: #45e49a;
+  box-shadow: 0 0 10px rgba(69, 228, 154, 0.65);
+}
+
+.status-indicator.loading {
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+  animation: camera-status-pulse 1.2s ease-in-out infinite;
+}
+
+.status-indicator.error {
+  background: #fb7185;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.4);
+}
+
+@keyframes camera-status-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* =====================================================
+   ERROR MESSAGE
+===================================================== */
+
+.live-camera-page .camera-error {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(251, 113, 133, 0.28);
+  border-radius: 12px;
+  background: rgba(251, 113, 133, 0.08);
+  color: #fda4af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   MAIN WORKSPACE
+===================================================== */
+
+.live-camera-page .camera-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(270px, 0.9fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+}
+
+.live-camera-page .camera-card,
+.live-camera-page .detection-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(27, 30, 43, 0.82),
+    rgba(14, 16, 24, 0.78)
+  );
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Only these Live Camera cards get these hover styles.
+   Other dashboard cards remain unchanged. */
+
+.live-camera-page .camera-card:hover,
+.live-camera-page .detection-card:hover {
+  border-color: rgba(120, 135, 255, 0.28);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.25),
+    0 0 25px rgba(84, 102, 255, 0.07);
+}
+
+/* =====================================================
+   CAMERA PREVIEW
+===================================================== */
+
+.live-camera-page .camera-view {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(83, 109, 245, 0.08),
+      transparent 55%
+    ),
+    #07080d;
+}
+
+/* Video and canvas share the exact same stage. */
+
+.live-camera-page .camera-video,
+.live-camera-page .detection-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Fill the stage consistently so the detection
+   coordinates map to the displayed video. */
+
+.live-camera-page .camera-video {
+  z-index: 1;
+  object-fit: fill;
+  background: #07080d;
+}
+
+/* Do not independently mirror the canvas here.
+   The supplied JSX currently draws unmirrored
+   coordinates. Keep both layers in the same orientation. */
+
+.live-camera-page .detection-canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* =====================================================
+   CAMERA PLACEHOLDER
+===================================================== */
+
+.live-camera-page .camera-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(101, 119, 255, 0.09),
+      transparent 65%
+    );
+}
+
+.live-camera-page .camera-placeholder-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(118, 133, 255, 0.3);
+  border-radius: 18px;
+  background: rgba(81, 92, 255, 0.1);
+  box-shadow: 0 0 30px rgba(81, 92, 255, 0.08);
+  color: #91a5ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.live-camera-page .camera-placeholder h2 {
+  margin: 0 0 10px;
+  color: #f5f7ff;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 700;
+}
+
+.live-camera-page .camera-placeholder p {
+  max-width: 360px;
+  margin: 0;
+  color: #8791ad;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =====================================================
+   CAMERA CONTROLS
+===================================================== */
+
+.live-camera-page .camera-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 18px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(9, 11, 18, 0.3);
+}
+
+.live-camera-page .camera-start-button,
+.live-camera-page .camera-stop-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.live-camera-page .camera-start-button {
+  color: #ffffff;
+  background: linear-gradient(135deg, #536df5, #7355ed);
+  box-shadow: 0 7px 24px rgba(79, 91, 240, 0.2);
+}
+
+.live-camera-page .camera-start-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #657dff, #8468f5);
+  box-shadow: 0 10px 30px rgba(79, 91, 240, 0.32);
+}
+
+.live-camera-page .camera-stop-button {
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.24);
+  background: rgba(251, 113, 133, 0.09);
+}
+
+.live-camera-page .camera-stop-button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(251, 113, 133, 0.42);
+  background: rgba(251, 113, 133, 0.16);
+}
+
+.live-camera-page .camera-start-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.live-camera-page .camera-start-button:focus-visible,
+.live-camera-page .camera-stop-button:focus-visible {
+  outline: 2px solid #91a5ff;
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   DETECTION PANEL HEADER
+===================================================== */
+
+.live-camera-page .detection-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.live-camera-page .detection-card-header span {
+  display: block;
+  color: #8293ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.live-camera-page .detection-card-header h2 {
+  margin: 9px 0 0;
+  color: #f5f7ff;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.live-camera-page .detection-card-header strong {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid rgba(118, 133, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(81, 92, 255, 0.12);
+  color: #a5b4fc;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* =====================================================
+   EMPTY DETECTION STATE
+===================================================== */
+
+.live-camera-page .no-detections {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.live-camera-page .no-detections > div {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(118, 133, 255, 0.16);
+  border-radius: 15px;
+  background: rgba(81, 92, 255, 0.08);
+  color: #8293ff;
+  font-size: 25px;
+}
+
+.live-camera-page .no-detections p {
+  margin: 0;
+  color: #8791ad;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =====================================================
+   DETECTION LIST
+===================================================== */
+
+.live-camera-page .detection-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 480px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(118, 133, 255, 0.4) transparent;
+}
+
+.live-camera-page .detection-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.live-camera-page .detection-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.live-camera-page .detection-list::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: rgba(118, 133, 255, 0.35);
+}
+
+.live-camera-page .detection-item {
+  padding: 17px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  transition: background 0.2s ease;
+}
+
+.live-camera-page .detection-item:last-child {
+  border-bottom: 0;
+}
+
+.live-camera-page .detection-item:hover {
+  background: rgba(101, 119, 255, 0.045);
+}
+
+.live-camera-page .detection-item > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.live-camera-page .detection-item strong {
+  overflow: hidden;
+  color: #edf0ff;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+
+.live-camera-page .detection-item span {
+  flex-shrink: 0;
+  color: #9ba7ff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.live-camera-page .detection-confidence {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.live-camera-page .detection-confidence > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #536df5, #a78bfa);
+  transition: width 0.2s ease;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+  .live-camera-page .camera-workspace {
+    grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.9fr);
+    gap: 16px;
+  }
+
+  .live-camera-page .detection-card-header,
+  .live-camera-page .detection-item {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+}
+
+@media (max-width: 850px) {
+  .live-camera-page .camera-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live-camera-page .detection-list {
+    max-height: 340px;
+  }
+
+  .live-camera-page .no-detections {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .live-camera-page {
+    padding-top: 4px;
+    padding-bottom: 30px;
+  }
+
+  .live-camera-header {
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .live-camera-header h1 {
+    font-size: 30px;
+  }
+
+  .live-camera-header p {
+    font-size: 13px;
+  }
+
+  .live-camera-status {
+    padding: 9px 11px;
+  }
+
+  .live-camera-page .camera-view {
+    aspect-ratio: 4 / 3;
+  }
+
+  .live-camera-page .camera-card,
+  .live-camera-page .detection-card {
+    border-radius: 14px;
+  }
+
+  .live-camera-page .camera-controls {
+    min-height: 68px;
+    padding: 14px;
+  }
+
+  .live-camera-page .camera-start-button,
+  .live-camera-page .camera-stop-button {
+    width: 100%;
+  }
+
+  .live-camera-page .detection-card-header {
+    padding: 18px;
+  }
+
+  .live-camera-page .detection-item {
+    padding: 15px 18px;
+  }
+}
+
+/* =====================================================
+   LIGHT THEME
+===================================================== */
+
+body.light-theme .live-camera-page {
+  color: #171923;
+}
+
+body.light-theme .live-camera-page .live-camera-header h1,
+body.light-theme .live-camera-page .camera-placeholder h2,
+body.light-theme .live-camera-page .detection-card-header h2,
+body.light-theme .live-camera-page .detection-item strong {
+  color: #171923;
+}
+
+body.light-theme .live-camera-page .live-camera-header p,
+body.light-theme .live-camera-page .camera-placeholder p,
+body.light-theme .live-camera-page .no-detections p {
+  color: #667085;
+}
+
+body.light-theme .live-camera-page .live-camera-status {
+  border-color: rgba(0, 0, 0, 0.09);
+  background: rgba(255, 255, 255, 0.78);
+  color: #344054;
+}
+
+body.light-theme .live-camera-page .camera-card,
+body.light-theme .live-camera-page .detection-card {
+  border-color: rgba(0, 0, 0, 0.08);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(248, 247, 239, 0.94)
+  );
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.07);
+}
+
+body.light-theme .live-camera-page .camera-controls {
+  border-top-color: rgba(0, 0, 0, 0.07);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+body.light-theme .live-camera-page .detection-card-header,
+body.light-theme .live-camera-page .detection-item {
+  border-bottom-color: rgba(0, 0, 0, 0.07);
+}
+
+body.light-theme .live-camera-page .detection-card-header span {
+  color: #5365d9;
+}
+
+body.light-theme .live-camera-page .detection-item span {
+  color: #5365d9;
+}
+
+body.light-theme .live-camera-page .detection-confidence {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme .live-camera-page .camera-placeholder-icon,
+body.light-theme .live-camera-page .no-detections > div {
+  background: rgba(81, 92, 255, 0.07);
+  border-color: rgba(81, 92, 255, 0.18);
+}
+
+/* Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+  .live-camera-page *,
+  .live-camera-page *::before,
+  .live-camera-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
